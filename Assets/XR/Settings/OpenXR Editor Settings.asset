@@ -21,4 +21,4 @@ MonoBehaviour:
     - com.unity.openxr.featureset.meta
     - com.unity.openxr.featureset.android
   m_vulkanAdditionalGraphicsQueue: 0
-  m_vulkanOffscreenSwapchainNoMainDisplay: 1
+  m_vulkanOffscreenSwapchainNoMainDisplay: 0

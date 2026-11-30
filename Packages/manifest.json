@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.meta.xr.sdk.core": "209.0.0",
     "com.unity.feature.development": "1.0.2",
     "com.unity.inputsystem": "1.19.0",
     "com.unity.learn.iet-framework": "6.0.6",
