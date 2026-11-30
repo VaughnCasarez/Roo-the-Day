@@ -54,7 +54,56 @@ public class RoomGrapher : MonoBehaviour
     [ContextMenu("Validate Rooms")] // gives editor button
     private void ValidateRooms()
     {
+        ValidateLinks();
         
+        ValidatePartners();
+
+        Debug.Log("Finished validating rooms.");
+    }
+
+
+    private void ValidatePartners()
+    {
+        //check portal nodes
+        // - partner is set, partner.partner == this, partern in neighbour nodes, partern.roomID != roomID    
+        int numIssues = 0;
+
+        foreach (GhostNode node in FindObjectsByType<GhostNode>(FindObjectsSortMode.None))
+        {
+            if (!node.isPortalNode) continue;
+            GhostNode partner = node.partner;
+
+            if (partner == null)
+            {
+                Debug.LogWarning($"{node.name} has empty null partner", node);
+                numIssues++;
+            }
+
+            if (partner == node)
+            {
+                Debug.LogWarning($"{node.name} lists self as partner", node);
+                numIssues++;
+            }
+
+            bool partnerInNeighbours = false;
+            foreach (GhostNode nn in node.neighbourNodes)
+            {
+                if (nn != null && nn ==  partner) partnerInNeighbours = true;
+            }
+
+            if (!partnerInNeighbours)
+            {
+                Debug.LogWarning($"{node.name} does not have partern in neighbours", node);
+                numIssues++;
+            }
+
+            if (partner.roomID != node.roomID)
+            {
+                Debug.LogWarning($"{node.name} does not have partner {node.name}'s roomID {node.roomID}", node);
+                numIssues++;
+            }
+        }    
+        Debug.Log($"ValidateLinks done with numissues: {numIssues}.");
     }
     
     private void ValidateLinks()
@@ -86,9 +135,8 @@ public class RoomGrapher : MonoBehaviour
         }
         Debug.Log($"ValidateLinks done with numissues: {numIssues}. ");
     }
-       
-    //check portal nodes
-    // -partner is set, partner.partner == this, partern in neighbour nodes, partern.roomID != roomID
+    
+    
 
     public static void RecAddToRoom(GhostNode node, int _roomID)
     {
