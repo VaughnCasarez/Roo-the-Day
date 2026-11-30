@@ -12,18 +12,16 @@ public class GhostNode : MonoBehaviour
 {
     public GhostNode[] neighbourNodes;
     public int roomID { get; internal set; } = -1;
-    [field: SerializeField]
-    [Tooltip("If it represents location of a portal")]
-    public bool isPortalNode { get; private set; }
+    [field: SerializeField, Tooltip("If it represents location of a portal")]
+    public bool isPortalNode { get; set; }
     
     [Tooltip("Coinciding portal nodes are partners")]
     public GhostNode partner;
 
-    [Tooltip("ignore, checks if valid")]
-    public bool isValidated;
+    public int index { get; internal set; } = -1;
+    [NonSerialized] public float[] edgeCosts;   // edge cost is distance to respective neighbour node by index
     
-    
-    // draw based on if portal node, and paths to nieghbours
+    // draw based on if portal node, and paths to nieghbours, and if broken as oneway path
     private void OnDrawGizmos()
     {
         Vector3 pos = transform.position;
@@ -46,8 +44,7 @@ public class GhostNode : MonoBehaviour
 
             bool isTwoWay = n.neighbourNodes != null && Array.IndexOf(n.neighbourNodes, this) >= 0;
 
-            // draw only one way once for twoway links
-            // not sure if this works
+            // draw only one way once for twoway links, should work
             if (isTwoWay && GetInstanceID() > n.GetInstanceID()) continue;
 
             if (!isTwoWay)
