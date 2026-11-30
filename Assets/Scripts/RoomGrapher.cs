@@ -1,5 +1,4 @@
 using System;
-using System.Net;
 using UnityEngine;
 
 // two portals link together to make one door. one door has two-way to two rooms
@@ -55,18 +54,23 @@ public class RoomGrapher : MonoBehaviour
             RecAddToRoom(node, roomID);
         }
 
-        // set full nodes list, index nodes, and create costs. costs do assume non convex shape between nodes
+        // set full nodes list, index nodes, and create costs. costs do assume non convex shape between nodes- uses straight lines
         allNodes = nodes;
         for (int i = 0; i < allNodes.Length; i++)
         {
             GhostNode node = allNodes[i];
             node.index = i;
 
-            if (node.neighbourNodes == null) continue;
+            if (node.neighbourNodes == null) { node.edgeCosts = Array.Empty<float>(); continue; }
+            node.edgeCosts = new float[node.neighbourNodes.Length];
             for (int j = 0; j < node.neighbourNodes.Length; j++)
             {
                 GhostNode nn = node.neighbourNodes[j];
-                if (nn == null) node.edgeCosts[j] = Mathf.Infinity; //?
+                if (nn == null)
+                { 
+                    node.edgeCosts[j] = Mathf.Infinity; 
+                    continue; 
+                }
                 // must perform twice in total, because don't know node's index in nn.edgecosts
                 float cost = Vector3.Distance(nn.transform.position, node.transform.position);
                 node.edgeCosts[j] = cost;
@@ -163,6 +167,11 @@ public class RoomGrapher : MonoBehaviour
                 {
                     Debug.LogWarning($"Oneway link w/ {node.name} to {nn.name}", node);
                     numIssues++;
+                }
+
+                if (nn.index < 0 || nn.index >= allNodes.Length || allNodes[nn.index] != nn)
+                {
+                    Debug.LogWarning($"{node.name} neighbhours {nn.name}, which isn't in the graph, maybe inactive node?", node);
                 }
             }
         }
