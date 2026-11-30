@@ -387,7 +387,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 430285557273465591}
-  - component: {fileID: 430285557273465590}
   m_Layer: 0
   m_Name: Gorilla Rig
   m_TagString: Untagged
@@ -413,24 +412,6 @@ Transform:
   - {fileID: 430285557519011102}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &430285557273465590
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 430285557273465589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7448815bd5148434682b3d931066cd10, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Camera: {fileID: 0}
-  m_OriginBaseGameObject: {fileID: 430285557273465589}
-  m_CameraFloorOffsetObject: {fileID: 430285557519011101}
-  m_RequestedTrackingOriginMode: 0
-  m_CameraYOffset: 2.5
-  m_CameraGameObject: {fileID: 430285556866155478}
 --- !u!1 &430285557519011101
 GameObject:
   m_ObjectHideFlags: 0
