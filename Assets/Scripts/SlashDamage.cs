@@ -8,20 +8,41 @@ public class SlashDamage : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // This slash has already damaged something
-        // Prevent one slash from damaging the same enemy multiple times
-        // if multiple collider events occur before the slash is destroyed.
         if (hasHit)
+            return;
+
+        // Tic-Tac-Toe: one slash selects one square.
+        TicTacToeCell cell = other.GetComponentInParent<TicTacToeCell>();
+
+        if (cell != null)
         {
+            Debug.Log("SLASH HIT CELL: " + cell.gameObject.name);
+
+            hasHit = true;
+            cell.TrySelect();
+
+            Destroy(gameObject);
             return;
         }
 
-        if (other.TryGetComponent(out IDamageable damageable))
+        // Ghost damage.
+        ghostHealth ghost = other.GetComponentInParent<ghostHealth>();
+
+        if (ghost != null)
         {
             hasHit = true;
+            ghost.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
 
-            damageable.Damage(damage);
+        // Vine damage.
+        VineHealth vines = other.GetComponentInParent<VineHealth>();
 
+        if (vines != null)
+        {
+            hasHit = true;
+            vines.TakeDamage(damage);
             Destroy(gameObject);
         }
     }
