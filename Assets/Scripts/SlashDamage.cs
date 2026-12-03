@@ -31,7 +31,7 @@ public class SlashDamage : MonoBehaviour
         if (ghost != null)
         {
             hasHit = true;
-            ghost.TakeDamage(damage);
+            ghost.Damage(damage);
             Destroy(gameObject);
             return;
         }
