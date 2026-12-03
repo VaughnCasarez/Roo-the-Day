@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Anchor
   - Portal
+  - FinishedPotion
   layers:
   - Default
   - TransparentFX
