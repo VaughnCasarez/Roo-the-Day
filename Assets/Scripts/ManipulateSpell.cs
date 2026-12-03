@@ -1,238 +1,332 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class ManipulateSpell : MonoBehaviour
 {
     [Header("Hand References")]
-    [SerializeField] private Transform leftHandForcePoint;
-    [SerializeField] private Transform rightHandForcePoint;
+    [FormerlySerializedAs("leftHandForcePoint")]
+    [SerializeField] private Transform wandTip;
+
+    [FormerlySerializedAs("rightHandForcePoint")]
+    [SerializeField] private Transform offHandPoint;
+
+    [Header("Gesture and Projectile")]
+    [SerializeField] private MovementRecognizer movementRecognizer;
+    [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] private float launchSpeed = 12f;
+    [SerializeField] private float projectileLifetime = 5f;
 
     [Header("Input")]
-    [SerializeField] private InputActionReference leftGripAction;
-    [SerializeField] private InputActionReference rightGripAction;
-    [SerializeField] private InputActionReference leftTriggerAction;
+    [FormerlySerializedAs("leftGripAction")]
+    [SerializeField] private InputActionReference wandGripAction;
 
-    [Header("Targeting")]
-    [SerializeField] private float targetingDistance = 3f;
-    [SerializeField] private float targetingRadius = 0.25f;
+    [FormerlySerializedAs("rightGripAction")]
+    [SerializeField] private InputActionReference offHandGripAction;
+
+    [FormerlySerializedAs("leftTriggerAction")]
+    [SerializeField] private InputActionReference wandTriggerAction;
 
     [Header("Manipulation")]
-    [SerializeField] private float movementMultiplier = 1f;
-    [SerializeField] private float depthMovementMultiplier = 1f;
+    [SerializeField] private float followSpeed = 18f;
+    [SerializeField] private float depthMovementMultiplier = 3f;
+    [SerializeField] private float minDistance = 0.5f;
+    [SerializeField] private float maxDistance = 6f;
 
     private Rigidbody targetBody;
-
-    private bool leftGripHeld;
-    private bool rightGripHeld;
-
-    private Vector3 leftHandStartPosition;
-    private Vector3 rightHandNeutralPosition;
+    private GameObject activeProjectile;
 
     private bool originalIsKinematic;
+    private bool originalUseGravity;
 
-    private Quaternion previousHandRotation;
+    private float followDistance;
 
-    void OnEnable()
+    private bool previousOffHandGrip;
+    private Vector3 previousOffHandPosition;
+
+    private Quaternion previousWandRotation;
+
+    // Rotation mode
+    private bool isRotating = false;
+    private Vector3 lockedRotationPosition;
+
+    private bool triggerReadyToExit;
+
+    private void OnEnable()
     {
-        leftGripAction.action.Enable();
-        rightGripAction.action.Enable();
-        leftTriggerAction.action.Enable();
+        if (wandGripAction != null)
+            wandGripAction.action.Enable();
+
+        if (offHandGripAction != null)
+            offHandGripAction.action.Enable();
+
+        if (wandTriggerAction != null)
+            wandTriggerAction.action.Enable();
+
+        triggerReadyToExit = false;
+        previousOffHandGrip = false;
+        isRotating = false;
+
+        FireProjectile();
     }
 
-    void OnDisable()
+    private void OnDisable()
     {
-        leftGripAction.action.Disable();
-        rightGripAction.action.Disable();
-        leftTriggerAction.action.Disable();
+        ReleaseTarget();
+
+        if (activeProjectile != null)
+        {
+            Destroy(activeProjectile);
+            activeProjectile = null;
+        }
     }
 
-    void Update()
+    private void FireProjectile()
     {
-        bool newLeftGripState =
-            leftGripAction.action.IsPressed();
-
-        bool newRightGripState =
-            rightGripAction.action.IsPressed();
-
-        if (newLeftGripState && !leftGripHeld)
+        if (projectilePrefab == null ||
+            movementRecognizer == null)
         {
-            TryGrabObject();
-        }
-
-        if (!newLeftGripState && leftGripHeld)
-        {
-            ReleaseObject();
-        }
-
-        leftGripHeld = newLeftGripState;
-
-        if (newRightGripState && !rightGripHeld)
-        {
-            rightHandNeutralPosition =
-                rightHandForcePoint.position;
-        }
-
-        rightGripHeld = newRightGripState;
-
-        if (leftTriggerAction.action.WasPressedThisFrame())
-        {
-            if (targetBody != null)
-            {
-                targetBody.isKinematic =
-                    originalIsKinematic;
-            }
-
-            gameObject.SetActive(false);
+            Debug.LogWarning(
+                "ManipulateSpell is missing projectile references.",
+                this
+            );
             return;
         }
 
+        Vector3 spawnPosition =
+            movementRecognizer.GetGestureCenter();
+
+        Quaternion spawnRotation =
+            movementRecognizer.GetGestureLaunchRotation();
+
+        activeProjectile = Instantiate(
+            projectilePrefab,
+            spawnPosition,
+            spawnRotation
+        );
+
+        ManipulateProjectile detector =
+            activeProjectile.GetComponent<ManipulateProjectile>();
+
+        Rigidbody body =
+            activeProjectile.GetComponent<Rigidbody>();
+
+        if (detector == null || body == null)
+        {
+            Debug.LogError(
+                "ManipulateProjectile needs its script and Rigidbody."
+            );
+
+            Destroy(activeProjectile);
+            activeProjectile = null;
+            return;
+        }
+
+        detector.Initialize(this);
+
+        body.isKinematic = false;
+        body.useGravity = false;
+        body.detectCollisions = true;
+
+        body.linearVelocity =
+            spawnRotation * Vector3.forward * launchSpeed;
+
+        body.WakeUp();
+
+        Destroy(activeProjectile, projectileLifetime);
+
+        Debug.Log("Manipulate projectile fired!");
+    }
+
+    public bool TryAcquireTarget(Rigidbody body)
+    {
+        if (!isActiveAndEnabled ||
+            body == null ||
+            targetBody != null ||
+            wandTip == null)
+        {
+            return false;
+        }
+
+        // Ignore objects belonging to the player rig.
+        if (body.transform.IsChildOf(wandTip.root))
+            return false;
+
+        targetBody = body;
+
+        originalIsKinematic = body.isKinematic;
+        originalUseGravity = body.useGravity;
+
+        if (!body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+
+        // Suspend normal physics while levitating.
+        body.useGravity = false;
+        body.isKinematic = true;
+
+        followDistance = Mathf.Clamp(
+            Vector3.Distance(
+                wandTip.position,
+                body.position
+            ),
+            minDistance,
+            maxDistance
+        );
+
+        previousWandRotation = wandTip.rotation;
+        previousOffHandGrip = false;
+        isRotating = false;
+
+        Debug.Log("Now levitating: " + body.name);
+
+        return true;
+    }
+
+    private void Update()
+    {
+        // Prevent the casting trigger from
+        // immediately ending the spell.
+        if (wandTriggerAction != null)
+        {
+            bool triggerHeld =
+                wandTriggerAction.action.IsPressed();
+
+            if (!triggerHeld)
+            {
+                triggerReadyToExit = true;
+            }
+            else if (triggerReadyToExit &&
+                wandTriggerAction.action.WasPressedThisFrame())
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+        }
+
+        if (targetBody == null ||
+            wandTip == null ||
+            offHandPoint == null)
+        {
+            return;
+        }
+
+        bool offHandGripHeld =
+            offHandGripAction != null &&
+            offHandGripAction.action.IsPressed();
+
+        // Left grip + hand movement adjusts distance.
+        if (offHandGripHeld)
+        {
+            if (previousOffHandGrip)
+            {
+                Vector3 handMovement =
+                    offHandPoint.position -
+                    previousOffHandPosition;
+
+                float depthChange = Vector3.Dot(
+                    handMovement,
+                    wandTip.forward
+                );
+
+                followDistance = Mathf.Clamp(
+                    followDistance +
+                    depthChange * depthMovementMultiplier,
+                    minDistance,
+                    maxDistance
+                );
+            }
+
+            previousOffHandPosition =
+                offHandPoint.position;
+        }
+
+        previousOffHandGrip = offHandGripHeld;
+    }
+
+    private void FixedUpdate()
+    {
+        if (targetBody == null || wandTip == null)
+            return;
+
+        bool wandGripHeld =
+            wandGripAction != null &&
+            wandGripAction.action.IsPressed();
+
+        if (wandGripHeld)
+        {
+            // Enter rotation mode.
+            if (!isRotating)
+            {
+                isRotating = true;
+
+                // Lock the object in its current location.
+                lockedRotationPosition =
+                    targetBody.position;
+
+                previousWandRotation =
+                    wandTip.rotation;
+            }
+
+            // Keep the object in the same position.
+            targetBody.MovePosition(
+                lockedRotationPosition
+            );
+
+            // Calculate full controller rotation.
+            Quaternion rotationDelta =
+                wandTip.rotation *
+                Quaternion.Inverse(previousWandRotation);
+
+            // Rotate in all three axes:
+            // left/right, up/down, and tilt.
+            targetBody.MoveRotation(
+                rotationDelta * targetBody.rotation
+            );
+
+            previousWandRotation = wandTip.rotation;
+        }
+        else
+        {
+            // Exit rotation mode.
+            isRotating = false;
+
+            // Resume normal levitation.
+            Vector3 desiredPosition =
+                wandTip.position +
+                wandTip.forward * followDistance;
+
+            Vector3 nextPosition = Vector3.Lerp(
+                targetBody.position,
+                desiredPosition,
+                Mathf.Clamp01(
+                    followSpeed * Time.fixedDeltaTime
+                )
+            );
+
+            targetBody.MovePosition(nextPosition);
+        }
+    }
+
+    private void ReleaseTarget()
+    {
         if (targetBody == null)
             return;
 
-        if (leftGripHeld)
-        {
-            MoveObject();
-            RotateObject();
-        }
+        // Restore the original physics settings.
+        targetBody.isKinematic =
+            originalIsKinematic;
 
-        if (rightGripHeld)
-        {
-            MoveObjectDepth();
-        }
-    }
+        targetBody.useGravity =
+            originalUseGravity;
 
-    private void TryGrabObject()
-    {
-        RaycastHit hit;
+        targetBody = null;
+        isRotating = false;
+        previousOffHandGrip = false;
 
-        if (Physics.SphereCast(
-            leftHandForcePoint.position,
-            targetingRadius,
-            leftHandForcePoint.forward,
-            out hit,
-            targetingDistance))
-        {
-            Rigidbody body = hit.rigidbody;
-
-            if (body != null)
-            {
-                targetBody = body;
-
-                originalIsKinematic = body.isKinematic;
-
-                body.isKinematic = true;
-
-                leftHandStartPosition =
-                    leftHandForcePoint.position;
-
-                previousHandRotation =
-                    leftHandForcePoint.rotation;
-            }
-        }
-    }
-
-    private void MoveObject()
-    {
-        Vector3 handMovement =
-            leftHandForcePoint.position -
-            leftHandStartPosition;
-
-        targetBody.MovePosition(
-            targetBody.position +
-            handMovement * movementMultiplier
-        );
-
-        leftHandStartPosition =
-            leftHandForcePoint.position;
-    }
-
-    private void RotateObject()
-    {
-        Vector3 rotationAxis =
-            leftHandForcePoint.forward;
-
-        Quaternion handRotationDelta =
-            leftHandForcePoint.rotation *
-            Quaternion.Inverse(previousHandRotation);
-
-        handRotationDelta.ToAngleAxis(
-            out float angle,
-            out Vector3 axis
-        );
-
-        float direction =
-            Vector3.Dot(axis, rotationAxis);
-
-        if (direction < 0)
-        {
-            angle = -angle;
-        }
-
-        targetBody.MoveRotation(
-            Quaternion.AngleAxis(
-                angle,
-                rotationAxis
-            ) * targetBody.rotation
-        );
-
-        previousHandRotation =
-            leftHandForcePoint.rotation;
-    }
-
-    private void MoveObjectDepth()
-    {
-        Vector3 playerToObject =
-            targetBody.position -
-            leftHandForcePoint.position;
-
-        Vector3 depthDirection =
-            playerToObject.normalized;
-
-        Vector3 handOffset =
-            rightHandForcePoint.position -
-            rightHandNeutralPosition;
-
-        float depthOffset =
-            Vector3.Dot(
-                handOffset,
-                depthDirection
-            );
-
-        float distanceFromNeutral =
-            Mathf.Abs(depthOffset);
-
-        float deadZone = 0.02f;
-
-        if (distanceFromNeutral <= deadZone)
-            return;
-
-        float effectiveDistance =
-            distanceFromNeutral - deadZone;
-
-        float movementSpeed =
-            effectiveDistance *
-            depthMovementMultiplier;
-
-        float direction =
-            Mathf.Sign(depthOffset);
-
-        targetBody.MovePosition(
-            targetBody.position +
-            depthDirection *
-            direction *
-            movementSpeed *
-            Time.deltaTime
-        );
-    }
-
-    private void ReleaseObject()
-    {
-        if (targetBody != null)
-        {
-            targetBody.isKinematic =
-                originalIsKinematic;
-
-            targetBody = null;
-        }
+        Debug.Log("Manipulate target released.");
     }
 }

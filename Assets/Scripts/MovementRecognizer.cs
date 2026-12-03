@@ -143,11 +143,15 @@ public class MovementRecognizer : MonoBehaviour
             return;
         }
 
-        float gestureDistance =
-            Vector3.Distance(
-                positionsList[0],
-                positionsList[positionsList.Count - 1]
+        float gestureDistance = 0f;
+
+        for (int i = 1; i < positionsList.Count; i++)
+        {
+            gestureDistance += Vector3.Distance(
+                positionsList[i - 1],
+                positionsList[i]
             );
+        }
 
         Debug.Log(
             "Gesture Distance: "
@@ -317,6 +321,23 @@ public class MovementRecognizer : MonoBehaviour
         ];
     }
 
+
+    public Vector3 GetGestureCenter()
+    {
+        if (positionsList.Count == 0)
+            return movementSource.position;
+
+        Vector3 center = Vector3.zero;
+
+        foreach (Vector3 position in positionsList)
+        {
+            center += position;
+        }
+
+        return center / positionsList.Count;
+    }
+
+
     public Quaternion GetGestureMidRotation()
     {
         if (rotationsList.Count == 0)
@@ -328,4 +349,47 @@ public class MovementRecognizer : MonoBehaviour
             rotationsList.Count / 2
         ];
     }
+
+
+    public Quaternion GetGestureLaunchRotation()
+    {
+        Vector3 viewForward = Camera.main != null
+            ? Camera.main.transform.forward
+            : movementSource.forward;
+
+        if (positionsList.Count < 3)
+            return Quaternion.LookRotation(viewForward);
+
+        Vector3 center = GetGestureCenter();
+        Vector3 circleNormal = Vector3.zero;
+
+        // Calculate the direction perpendicular to the circle.
+        for (int i = 0; i < positionsList.Count; i++)
+        {
+            Vector3 a = positionsList[i] - center;
+            Vector3 b =
+                positionsList[(i + 1) % positionsList.Count] - center;
+
+            circleNormal += Vector3.Cross(a, b);
+        }
+
+        // Fall back to player-facing direction if needed.
+        if (circleNormal.sqrMagnitude < 0.0001f)
+            return Quaternion.LookRotation(viewForward);
+
+        circleNormal.Normalize();
+
+        // Make sure the projectile launches away from the player.
+        if (Vector3.Dot(circleNormal, viewForward) < 0f)
+            circleNormal = -circleNormal;
+
+        // Blend circle direction with player-facing direction.
+        Vector3 launchDirection = (
+            circleNormal * 0.3f +
+            viewForward * 0.7f
+        ).normalized;
+
+        return Quaternion.LookRotation(launchDirection);
+    }
+
 }
