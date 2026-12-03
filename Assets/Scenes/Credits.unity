@@ -188,7 +188,7 @@ GameObject:
   - component: {fileID: 672749255}
   - component: {fileID: 672749254}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Credits
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -243,19 +243,55 @@ MonoBehaviour:
 
 
 
+    Mentor: Ryan
+    A.
+
+    
+
+    
+
     Programmers:
 
-    LMAO
+    Nick N.
 
+    Daniel V.
+
+    
 
     Artists:
 
-    LMAO.com
+    Alan
+    O.
 
+    Noah [find]
+
+    Hannah R.
+
+    Joey [find]
+
+    Michael B.
+
+    Katya
+    [find]
+
+    Dani [find]
+
+    Nathaniel [find]
+
+    Alfred [find]
+
+    Andrew
+    [find]
+
+    
 
     Sound:
 
-    Guh
+    Thomas V.
+
+    Kallaghan F.
+
+    David N.
 
 
 
