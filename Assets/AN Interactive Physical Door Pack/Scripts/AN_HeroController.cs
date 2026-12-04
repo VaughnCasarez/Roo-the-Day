@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class AN_HeroController : MonoBehaviour
 {
@@ -11,6 +12,8 @@ public class AN_HeroController : MonoBehaviour
     CharacterController character;
     Rigidbody rb;
     Vector3 moveVector;
+    Vector2 keyboardMovement;
+    Vector2 movement;
 
     Transform Cam;
     float yRotation;
@@ -28,21 +31,25 @@ public class AN_HeroController : MonoBehaviour
     void Update()
     {
         // camera rotation
-        float xmouse = Input.GetAxis("Mouse X") * Time.deltaTime * Sensitivity;
-        float ymouse = Input.GetAxis("Mouse Y") * Time.deltaTime * Sensitivity;
+        Vector2 mouse = DesktopDemoInput.ReadMouseDelta();
+        float xmouse = mouse.x * Time.deltaTime * Sensitivity;
+        float ymouse = mouse.y * Time.deltaTime * Sensitivity;
         transform.Rotate(Vector3.up * xmouse);
         yRotation -= ymouse;
         yRotation = Mathf.Clamp(yRotation, -85f, 60f);
         Cam.localRotation = Quaternion.Euler(yRotation, 0, 0);
 
-        if (Input.GetButtonDown("Jump") && jumpFlag == true) rb.AddForce(transform.up * JumpForce);
+        movement = DesktopDemoInput.ReadMovement(ref keyboardMovement);
+        if (((Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) ||
+             (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame)) && jumpFlag == true)
+            rb.AddForce(transform.up * JumpForce);
     }
 
     void FixedUpdate()
     {
         // body moving
-        moveVector = transform.forward * MoveSpeed * Input.GetAxis("Vertical") +
-            transform.right * MoveSpeed * Input.GetAxis("Horizontal") +
+        moveVector = transform.forward * MoveSpeed * movement.y +
+            transform.right * MoveSpeed * movement.x +
             transform.up * rb.linearVelocity.y;
         rb.linearVelocity = moveVector;
 

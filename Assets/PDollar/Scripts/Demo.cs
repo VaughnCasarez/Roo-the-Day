@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -48,24 +49,32 @@ namespace PDollarGestureRecognizer
 		void Update()
 		{
 
+			bool pressed = false;
+			bool held = false;
 			if (platform == RuntimePlatform.Android || platform == RuntimePlatform.IPhonePlayer)
 			{
-				if (Input.touchCount > 0)
+				var touchscreen = Touchscreen.current;
+				if (touchscreen != null)
 				{
-					virtualKeyPosition = new Vector3(Input.GetTouch(0).position.x, Input.GetTouch(0).position.y);
+					pressed = touchscreen.primaryTouch.press.wasPressedThisFrame;
+					held = touchscreen.primaryTouch.press.isPressed;
+					if (held) virtualKeyPosition = touchscreen.primaryTouch.position.ReadValue();
 				}
 			}
 			else
 			{
-				if (Input.GetMouseButton(0))
+				var mouse = Mouse.current;
+				if (mouse != null)
 				{
-					virtualKeyPosition = new Vector3(Input.mousePosition.x, Input.mousePosition.y);
+					pressed = mouse.leftButton.wasPressedThisFrame;
+					held = mouse.leftButton.isPressed;
+					if (held) virtualKeyPosition = mouse.position.ReadValue();
 				}
 			}
 
 			if (drawArea.Contains(virtualKeyPosition))
 			{
-				if (Input.GetMouseButtonDown(0))
+				if (pressed)
 				{
 					if (recognized)
 					{
@@ -94,7 +103,7 @@ namespace PDollarGestureRecognizer
 					vertexCount = 0;
 				}
 
-				if (Input.GetMouseButton(0))
+				if (held && currentGestureLineRenderer != null)
 				{
 					points.Add(new Point(virtualKeyPosition.x, -virtualKeyPosition.y, strokeId));
 

@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class AN_PlugScript : MonoBehaviour
 {
@@ -44,7 +45,7 @@ public class AN_PlugScript : MonoBehaviour
 
     void Interaction()
     {
-        if (NearView() && Input.GetKeyDown(KeyCode.E) && !follow)
+        if (NearView() && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && !follow)
         {
             isConnected = false; // unfrozen
             follow = true;
@@ -58,7 +59,7 @@ public class AN_PlugScript : MonoBehaviour
             if (followFlag)
             {
                 distance = Vector3.Distance(transform.position, Camera.main.transform.position);
-                if (distance > 3f || Input.GetKeyDown(KeyCode.E))
+                if (distance > 3f || (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame))
                 {
                     follow = false;
                 }

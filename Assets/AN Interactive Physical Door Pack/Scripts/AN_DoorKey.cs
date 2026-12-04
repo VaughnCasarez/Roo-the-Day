@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class AN_DoorKey : MonoBehaviour
 {
@@ -20,7 +21,7 @@ public class AN_DoorKey : MonoBehaviour
 
     void Update()
     {
-        if ( NearView() && Input.GetKeyDown(KeyCode.E) )
+        if ( NearView() && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame )
         {
             if (isRedKey) hero.RedKey = true;
             else hero.BlueKey = true;

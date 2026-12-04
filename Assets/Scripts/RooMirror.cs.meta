@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: b31e6f326f5e4cc2b8629b99d5e9c2c9
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - mirrorShader: {fileID: 4800000, guid: 527cfe9f68524aaca55b0d9538449b22, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

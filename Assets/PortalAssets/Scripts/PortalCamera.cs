@@ -10,6 +10,12 @@ public class PortalCamera : MonoBehaviour
     [SerializeField] private Portal[] portals = new Portal[2];
     [SerializeField] private Camera portalCamera;
     [SerializeField] private int iterations = 2;
+    [SerializeField, Range(0.25f, 1f)]
+    [Tooltip("Portal texture dimensions relative to the main eye texture.")]
+    private float textureResolutionScale = 1f;
+    [Range(0f, 60f)]
+    [Tooltip("Extra visibility angle in degrees around each eye's view. Larger values reduce popping but render more portals.")]
+    public float extraVisibilityFov = 15f;
 
     private static readonly int LeftTexId = Shader.PropertyToID("_LeftEyeTex");
     private static readonly int RightTexId = Shader.PropertyToID("_RightEyeTex");
@@ -19,15 +25,21 @@ public class PortalCamera : MonoBehaviour
     private RenderTexture[,] eyeTextures;
     private Camera mainCamera;
     private int texWidth, texHeight;
+    private readonly List<XRDisplaySubsystem> displays = new List<XRDisplaySubsystem>();
+    private readonly Plane[] leftFrustum = new Plane[6];
+    private readonly Plane[] rightFrustum = new Plane[6];
+    private readonly UniversalRenderPipeline.SingleCameraRequest renderRequest = new UniversalRenderPipeline.SingleCameraRequest();
+    private bool[] visiblePortals;
 
     private void Awake()
     {
         mainCamera = GetComponent<Camera>();
 
         portalCamera.enabled = false;
-        portalCamera.stereoTargetEye = StereoTargetEyeMask.None; // portal cam is mono, we feed it per-eye data
+        portalCamera.GetUniversalAdditionalCameraData().allowXRRendering = false;
 
         eyeTextures = new RenderTexture[portals.Length, 2];
+        visiblePortals = new bool[portals.Length];
     }
 
     private void OnEnable() => RenderPipeline.beginCameraRendering += UpdateCamera;
@@ -36,49 +48,107 @@ public class PortalCamera : MonoBehaviour
     private void UpdateCamera(ScriptableRenderContext src, Camera cam)
     {
         if (cam != mainCamera) return; // ignore portalCamera, scene view, etc.
-        if (!EnsureTextures()) return;
 
         bool stereo = XRSettings.enabled && mainCamera.stereoEnabled;
+        Matrix4x4 leftView = stereo ? mainCamera.GetStereoViewMatrix(Camera.StereoscopicEye.Left)
+                                    : mainCamera.worldToCameraMatrix;
+        Matrix4x4 leftProjection = stereo ? mainCamera.GetStereoProjectionMatrix(Camera.StereoscopicEye.Left)
+                                          : mainCamera.projectionMatrix;
+        Matrix4x4 rightView = stereo ? mainCamera.GetStereoViewMatrix(Camera.StereoscopicEye.Right) : leftView;
+        Matrix4x4 rightProjection = stereo ? mainCamera.GetStereoProjectionMatrix(Camera.StereoscopicEye.Right)
+                                           : leftProjection;
+
+        CalculateVisibilityFrustum(leftProjection, leftView, leftFrustum);
+        if (stereo) CalculateVisibilityFrustum(rightProjection, rightView, rightFrustum);
+
+        bool anyVisible = false;
+        for (int p = 0; p < portals.Length; ++p)
+        {
+            Renderer portalRenderer = portals[p].Renderer;
+            visiblePortals[p] = portalRenderer.enabled && portalRenderer.gameObject.activeInHierarchy &&
+                (mainCamera.cullingMask & (1 << portalRenderer.gameObject.layer)) != 0 &&
+                (IntersectsVisibilityFrustum(leftFrustum, portalRenderer.bounds) ||
+                 (stereo && IntersectsVisibilityFrustum(rightFrustum, portalRenderer.bounds)));
+            anyVisible |= visiblePortals[p];
+        }
+
+        if (!anyVisible || !EnsureTextures()) return;
+
+        if (!UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(portalCamera, renderRequest))
+        {
+            Debug.LogError("The active render pipeline does not support portal camera render requests.", this);
+            enabled = false;
+            return;
+        }
+
+        Matrix4x4 leftCamToWorld = leftView.inverse;
+        Vector3 leftPos = leftCamToWorld.GetColumn(3);
+        Quaternion leftRot = Quaternion.LookRotation(-leftCamToWorld.GetColumn(2), leftCamToWorld.GetColumn(1));
+        Matrix4x4 rightCamToWorld = stereo ? rightView.inverse : leftCamToWorld;
+        Vector3 rightPos = rightCamToWorld.GetColumn(3);
+        Quaternion rightRot = Quaternion.LookRotation(-rightCamToWorld.GetColumn(2), rightCamToWorld.GetColumn(1));
 
         for (int p = 0; p < portals.Length; p+=2)
         {
-            if (!portals[p].Renderer.isVisible) continue;
-
             Portal inPortal = portals[p];
             Portal outPortal = portals[p+1];
 
-            if (stereo)
+            if (visiblePortals[p])
             {
-                RenderEye(inPortal, outPortal, p, Camera.StereoscopicEye.Left, 0, src);
-                RenderEye(inPortal, outPortal, p, Camera.StereoscopicEye.Right, 1, src);
-
-                RenderEye(outPortal, inPortal, p+1, Camera.StereoscopicEye.Left, 0, src);
-                RenderEye(outPortal, inPortal, p+1, Camera.StereoscopicEye.Right, 1, src);
+                RenderEye(inPortal, outPortal, p, 0, leftPos, leftRot, leftProjection);
+                if (stereo) RenderEye(inPortal, outPortal, p, 1, rightPos, rightRot, rightProjection);
             }
-            else
+
+            if (visiblePortals[p + 1])
             {
-                // flatscreen fallback: reuse the left slot
-                RenderEye(inPortal, outPortal, p, Camera.StereoscopicEye.Left, 0, src, mono: true);
-                RenderEye(outPortal, inPortal, p+1, Camera.StereoscopicEye.Left, 0, src, mono: true);
+                RenderEye(outPortal, inPortal, p + 1, 0, leftPos, leftRot, leftProjection);
+                if (stereo) RenderEye(outPortal, inPortal, p + 1, 1, rightPos, rightRot, rightProjection);
             }
         }
     }
 
-    private void RenderEye(Portal inPortal, Portal outPortal, int portalIdx,
-                           Camera.StereoscopicEye eye, int eyeIdx,
-                           ScriptableRenderContext src, bool mono = false)
+    private void CalculateVisibilityFrustum(Matrix4x4 projection, Matrix4x4 view, Plane[] planes)
     {
-        // Get this eye's world pose + projection from the main camera.
-        Matrix4x4 view = mono ? mainCamera.worldToCameraMatrix
-                              : mainCamera.GetStereoViewMatrix(eye);
-        Matrix4x4 proj = mono ? mainCamera.projectionMatrix
-                              : mainCamera.GetStereoProjectionMatrix(eye);
+        float margin = Mathf.Clamp(extraVisibilityFov, 0f, 60f) * Mathf.Deg2Rad;
+        if (margin > 0f && !mainCamera.orthographic)
+        {
+            float horizontalTangent = (1f + Mathf.Abs(projection.m02)) / Mathf.Abs(projection.m00);
+            float verticalTangent = (1f + Mathf.Abs(projection.m12)) / Mathf.Abs(projection.m11);
+            float horizontalScale = VisibilityScale(horizontalTangent, margin);
+            float verticalScale = VisibilityScale(verticalTangent, margin);
+            for (int column = 0; column < 4; ++column)
+            {
+                projection[0, column] *= horizontalScale;
+                projection[1, column] *= verticalScale;
+            }
+        }
+        GeometryUtility.CalculateFrustumPlanes(projection * view, planes);
+    }
 
-        Matrix4x4 camToWorld = view.inverse;
-        Vector3 eyePos = camToWorld.GetColumn(3);
-        Quaternion eyeRot = Quaternion.LookRotation(-camToWorld.GetColumn(2), camToWorld.GetColumn(1));
+    private static float VisibilityScale(float tangent, float margin)
+    {
+        float expandedAngle = Mathf.Min(Mathf.Atan(tangent) + margin, 89f * Mathf.Deg2Rad);
+        return Mathf.Min(1f, tangent / Mathf.Tan(expandedAngle));
+    }
 
+    private static bool IntersectsVisibilityFrustum(Plane[] planes, Bounds bounds)
+    {
+        // Ignore the near plane so a portal remains warm while the viewer crosses it.
+        for (int i = 0; i < planes.Length; ++i)
+        {
+            if (i == 4) continue;
+            Vector3 normal = planes[i].normal;
+            float radius = Vector3.Dot(bounds.extents, new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z)));
+            if (planes[i].GetDistanceToPoint(bounds.center) + radius < 0f) return false;
+        }
+        return true;
+    }
+
+    private void RenderEye(Portal inPortal, Portal outPortal, int portalIdx,
+                           int eyeIdx, Vector3 eyePos, Quaternion eyeRot, Matrix4x4 proj)
+    {
         portalCamera.targetTexture = eyeTextures[portalIdx, eyeIdx];
+        renderRequest.destination = portalCamera.targetTexture;
 
         // Tell this portal's material to show the matching eye texture while the
         // (mono) portal camera is rendering nested portals.
@@ -86,15 +156,14 @@ public class PortalCamera : MonoBehaviour
         outPortal.Renderer.sharedMaterial.SetFloat(ForcedEyeId, eyeIdx);
 
         for (int i = iterations - 1; i >= 0; --i)
-            RenderIteration(inPortal, outPortal, i, eyePos, eyeRot, proj, src);
+            RenderIteration(inPortal, outPortal, i, eyePos, eyeRot, proj);
 
         inPortal.Renderer.sharedMaterial.SetFloat(ForcedEyeId, -1f);
         outPortal.Renderer.sharedMaterial.SetFloat(ForcedEyeId, -1f);
     }
 
     private void RenderIteration(Portal inPortal, Portal outPortal, int iterationID,
-                                 Vector3 startPos, Quaternion startRot, Matrix4x4 eyeProj,
-                                 ScriptableRenderContext src)
+                                 Vector3 startPos, Quaternion startRot, Matrix4x4 eyeProj)
     {
         Transform inT = inPortal.transform;
         Transform outT = outPortal.transform;
@@ -122,12 +191,20 @@ public class PortalCamera : MonoBehaviour
 
         portalCamera.projectionMatrix = portalCamera.CalculateObliqueMatrix(clipCam);
 
-        UniversalRenderPipeline.RenderSingleCamera(src, portalCamera);
+        UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(portalCamera, renderRequest);
     }
 
     private void OnDestroy()
     {
-        foreach (var rt in eyeTextures) if (rt) rt.Release();
+        if (portalCamera) portalCamera.targetTexture = null;
+        if (eyeTextures == null) return;
+
+        foreach (var rt in eyeTextures)
+        {
+            if (!rt) continue;
+            rt.Release();
+            Destroy(rt);
+        }
     }
 
     private bool TryGetEyeSize(out int w, out int h)
@@ -135,7 +212,7 @@ public class PortalCamera : MonoBehaviour
         w = h = 0;
 
         // Preferred: ask the XR display subsystem directly.
-        var displays = new List<XRDisplaySubsystem>();
+        displays.Clear();
         SubsystemManager.GetSubsystems(displays);
         foreach (var d in displays)
         {
@@ -173,6 +250,8 @@ public class PortalCamera : MonoBehaviour
     private bool EnsureTextures()
     {
         if (!TryGetEyeSize(out int w, out int h)) return false;
+        w = Mathf.Max(1, Mathf.RoundToInt(w * textureResolutionScale));
+        h = Mathf.Max(1, Mathf.RoundToInt(h * textureResolutionScale));
         if (eyeTextures[0, 0] != null && w == texWidth && h == texHeight) return true;
 
         texWidth = w;
@@ -182,7 +261,11 @@ public class PortalCamera : MonoBehaviour
         {
             for (int e = 0; e < 2; e++)
             {
-                if (eyeTextures[p, e] != null) eyeTextures[p, e].Release();
+                if (eyeTextures[p, e] != null)
+                {
+                    eyeTextures[p, e].Release();
+                    Destroy(eyeTextures[p, e]);
+                }
 
                 eyeTextures[p, e] = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
                 eyeTextures[p, e].Create();
