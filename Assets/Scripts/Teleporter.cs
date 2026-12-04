@@ -13,6 +13,15 @@ public class Teleporter : MonoBehaviour
 
     public bool IsPortalReady { get; set; }
 
+    [SerializeField, Tooltip("How close (meters) the rig must get to the portal plane while joystick-moving to teleport.")]
+    private float m_bodyTriggerDistance = 0.25f;
+
+    [SerializeField, Tooltip("Minimum rig movement per frame (meters) toward the portal to count as joystick movement.")]
+    private float m_minBodySpeedPerFrame = 0.002f;
+
+    private float m_previousBodyX;
+    private bool m_hasPreviousBody;
+    private bool m_ignoreHeadCrossing;
     private BoxCollider m_trigger;
     private XROrigin m_player;
     private float m_previousSide;
@@ -61,21 +70,69 @@ public class Teleporter : MonoBehaviour
         if (crossed)
         {
             m_hasPreviousSide = false;
-            if (m_linkedPortal != null)
+
+            // The body already teleported us past this portal, so the head's later crossing must not send us back.
+            if (m_ignoreHeadCrossing)
             {
-                m_linkedPortal.m_hasPreviousSide = false;
+                m_ignoreHeadCrossing = false;
+                return;
             }
-            Teleport(m_player);
+
+            Teleport(m_player, 0f, Vector3.zero);
+            return;
+        }
+
+        UpdateBodyCrossing();
+    }
+
+    // Joystick locomotion moves the rig (and its collider) but the head can trail behind it, so the body gets a
+    // second trigger: the rig moving toward the plane and getting within bodyTriggerDistance of it.
+    // Physically walking doesn't move the rig, so this never fires and the head crossing stays in charge.
+    private void UpdateBodyCrossing()
+    {
+        Vector3 body = transform.InverseTransformPoint(m_player.transform.position) - m_trigger.center;
+        bool withinWidth = Mathf.Abs(body.z) <= m_trigger.size.z * 0.5f;
+
+        if (!m_hasPreviousBody)
+        {
+            m_previousBodyX = body.x;
+            m_hasPreviousBody = true;
+            return;
+        }
+
+        float delta = body.x - m_previousBodyX;
+        m_previousBodyX = body.x;
+
+        bool movingToward = Mathf.Abs(delta) >= m_minBodySpeedPerFrame && Mathf.Sign(delta) != Mathf.Sign(body.x);
+
+        if (!IsPortalReady || !withinWidth || !movingToward || Mathf.Abs(body.x) > m_bodyTriggerDistance)
+        {
+            return;
+        }
+
+        Vector3 travel = transform.right * Mathf.Sign(delta);
+        Teleport(m_player, Mathf.Abs(body.x) + 0.05f, travel);
+
+        if (m_linkedPortal != null)
+        {
+            m_linkedPortal.m_ignoreHeadCrossing = true;
         }
     }
 
-    void Teleport(XROrigin player)
+    // pushDistance moves the rig along the travel direction after mapping so a body-triggered teleport
+    // lands just past the destination plane instead of in front of it.
+    void Teleport(XROrigin player, float pushDistance, Vector3 travelDirection)
     {
         IsPortalReady = false;
+        m_ignoreHeadCrossing = false;
+        m_hasPreviousSide = false;
+        m_hasPreviousBody = false;
 
         if (m_linkedPortal != null)
         {
             m_linkedPortal.IsPortalReady = false;
+            m_linkedPortal.m_hasPreviousSide = false;
+            m_linkedPortal.m_hasPreviousBody = false;
         } 
 
         // This is used to find where the player is compared to the portal so it can have a seamless teleport
@@ -88,6 +145,13 @@ public class Teleporter : MonoBehaviour
 
         // Update what the player's new position should be based on the offset calculated above
         Vector3 newPosition = m_linkedPortal.transform.position + offset;
+
+        if (pushDistance > 0f)
+        {
+            Vector3 push = rotation * travelDirection;
+            push.y = 0;
+            newPosition += push.normalized * pushDistance;
+        }
 
         // Make sure th player is facing the same direction they were facing when entering A as they exit from B
         Quaternion newRotation = rotation * player.transform.rotation;

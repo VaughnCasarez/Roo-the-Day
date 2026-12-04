@@ -44,6 +44,17 @@ public class SlashDamage : MonoBehaviour
             hasHit = true;
             vines.TakeDamage(damage);
             Destroy(gameObject);
+            return;
+        }
+
+        // Anything else damageable (e.g. SlashableVines used in hightowerV4).
+        IDamageable damageable = other.GetComponentInParent<IDamageable>();
+
+        if (damageable != null)
+        {
+            hasHit = true;
+            damageable.Damage(damage);
+            Destroy(gameObject);
         }
     }
 }
