@@ -3162,7 +3162,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 212.82}
+  m_Size: {x: 1, y: 1, z: 12.51}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &523660057
 MeshRenderer:
