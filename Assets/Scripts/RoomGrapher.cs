@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 
 // two portals link together to make one door. one door has two-way to two rooms
 // non-convex rooms are split by pathfinding helpher nodes also considered in graph of ghost movement
@@ -23,13 +25,31 @@ using UnityEngine;
 //  - if no node can see player just use regular distance? should avoid node placement that causes this
 
 
+[DefaultExecutionOrder(-100)] // make run first
 public class RoomGrapher : MonoBehaviour
 {
     public static RoomGrapher RoomGrapherInstance { get; private set; }
-    public static GhostNode[][] roomGraph = new GhostNode[0][];
-    public static GhostNode[] allNodes;
+    public static GhostNode[][] RoomGraph = new GhostNode[0][];
+    public static GhostNode[] AllNodes;
     public static float PortalCost; // higher cost would make ghsots use longer paths and fewer portals depending on layou
-    public static int PlayerRoomID = -1; // set by player scripts, when entering portal nodes
+    
+    [Header("Player")]
+    [SerializeField] private XROrigin player;
+    Vector3 playerOffset = new Vector3(0f, 0.3f, 0f);
+    public static int PlayerRoomID = -1; // set in start
+
+    [SerializeField] private LayerMask wallMask;
+    private float ghostRadius = 0.3f; // TODO clean up hardcoded radius
+    [SerializeField] private float rebuildInterval = 0.5f;
+    [SerializeField, Tooltip("which group to show node labels of")]
+    private int groupToDebug;
+    
+    public static Vector3 PlayerTarget { get; private set; }  // offset target from player to cast to
+    public static readonly Dictionary<int, DistanceField> fields = new Dictionary<int, DistanceField>();
+
+    private int lastBuiltRoom = -1;
+    private float nextRebuild;
+    
 
     private void Awake()
     {
@@ -46,12 +66,33 @@ public class RoomGrapher : MonoBehaviour
 
     private void Start()
     {
-        // Sort nodes todo
+        // Find which room player is in based on which node is closest
+        float shortestDistance = float.MaxValue;
+        GhostNode nearestNode = null;
+        Vector3 playerPos = player.Camera.transform.position;
+
+        foreach (GhostNode node in AllNodes)
+        {
+            float dist = Vector3.Distance(node.transform.position, playerPos); 
+            if (dist <= shortestDistance
+                && !Physics.Linecast(node.transform.position, playerPos, wallMask.value))
+            {
+                shortestDistance = dist;
+                nearestNode = node;
+            }           
+        }
+       
+        if (nearestNode == null) 
+            Debug.LogWarning($"No nearest node found for {player.name}", nearestNode);
+        else
+            PlayerRoomID = nearestNode.roomID;
+        
+        PlayerTarget = player.Camera.transform.position - 
     }
 
     private void BuildRooms()
     {
-        roomGraph = new GhostNode[0][]; // reset rooms for new build
+        RoomGraph = new GhostNode[0][]; // reset rooms for new build
         
         // wipe roomIDs to not skip nodes with roomID
         GhostNode[] nodes = FindObjectsByType<GhostNode>(FindObjectsSortMode.None);
@@ -64,15 +105,15 @@ public class RoomGrapher : MonoBehaviour
                 continue;
 
             AddRoom(); // for next group
-            int roomID = roomGraph.Length - 1;
+            int roomID = RoomGraph.Length - 1;
             RecAddToRoom(node, roomID);
         }
 
         // set full nodes list, index nodes, and create costs. costs do assume non convex shape between nodes- uses straight lines
-        allNodes = nodes;
-        for (int i = 0; i < allNodes.Length; i++)
+        AllNodes = nodes;
+        for (int i = 0; i < AllNodes.Length; i++)
         {
-            GhostNode node = allNodes[i];
+            GhostNode node = AllNodes[i];
             node.index = i;
 
             if (node.neighbourNodes == null) { node.edgeCosts = Array.Empty<float>(); continue; }
@@ -189,7 +230,7 @@ public class RoomGrapher : MonoBehaviour
                     numIssues++;
                 }
 
-                if (nn.index < 0 || nn.index >= allNodes.Length || allNodes[nn.index] != nn)
+                if (nn.index < 0 || nn.index >= AllNodes.Length || AllNodes[nn.index] != nn)
                 {
                     Debug.LogWarning($"{node.name} neighbhors {nn.name}, which isn't in the graph, maybe inactive node?", node);
                     numIssues++;
@@ -224,25 +265,25 @@ public class RoomGrapher : MonoBehaviour
 
     public static void AddRoom()
     {
-        GhostNode[][] newRooms = new GhostNode[roomGraph.Length + 1][];
-        Array.Copy(roomGraph, newRooms, roomGraph.Length);
-        newRooms[roomGraph.Length] = Array.Empty<GhostNode>();
-        roomGraph = newRooms;
+        GhostNode[][] newRooms = new GhostNode[RoomGraph.Length + 1][];
+        Array.Copy(RoomGraph, newRooms, RoomGraph.Length);
+        newRooms[RoomGraph.Length] = Array.Empty<GhostNode>();
+        RoomGraph = newRooms;
     }
 
     public static void AddNodeToRoom(GhostNode node, int roomID)
     {
-        if (roomGraph.Length <= roomID) // not enough rooms, add room
+        if (RoomGraph.Length <= roomID) // not enough rooms, add room
         {
             AddRoom();
             AddNodeToRoom(node, roomID);
             return;    
         }
             
-        GhostNode[] room = roomGraph[roomID];
+        GhostNode[] room = RoomGraph[roomID];
         GhostNode[] newRoom =  new GhostNode[room.Length + 1];
         Array.Copy(room, newRoom, room.Length);
         newRoom[room.Length] = node;
-        roomGraph[roomID] = newRoom;
+        RoomGraph[roomID] = newRoom;
     }
 }

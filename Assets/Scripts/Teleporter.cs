@@ -5,6 +5,7 @@ using Unity.XR.CoreUtils;
 /// <summary>
 /// Handles proper teleportation between set portals and rendering of the visuals from its side.
 /// For both player and ghosts
+/// Attached to each portal node
 /// </summary>
 public class Teleporter : MonoBehaviour
 {
@@ -43,9 +44,6 @@ public class Teleporter : MonoBehaviour
             isGhost = false;
         }
 
-        // 
-       // if (m_ignoreUntil.TryGetValue(traveller, out float until) && Time.time < until) return;
-        
         // just exited the portal, ignore until enough time passes
         if (m_ignoreUntil.TryGetValue(traveller, out float until))
         {
@@ -87,7 +85,10 @@ public class Teleporter : MonoBehaviour
         // Get destination room
         GhostNode linkedNode = m_linkedPortal.m_ghostNode;
         if (linkedNode == null)
+        {
+            Debug.LogWarning($"{m_linkedPortal.name} has no ghostnode attached");
             return;
+        }
 
         if (!isGhost) // Player uses CC and ghost uses rigidbody
         {
