@@ -11,10 +11,11 @@ public class Teleporter : MonoBehaviour
 {
     [SerializeField, Tooltip("Assign the portal that sends you back the the portal you came though (like your orange to your blue)")]
     private Teleporter m_linkedPortal;
+    public Teleporter LinkedPortal => m_linkedPortal;
 
-    
     //[SerializeField, Tooltip("The corresponding ghost node")]  // assigned in awake
-    private GhostNode m_ghostNode;
+    GhostNode m_ghostNode;
+    public GhostNode GhostNode => m_ghostNode != null ? m_ghostNode : (m_ghostNode = GetComponent<GhostNode>());
     
     [SerializeField] private float m_cooldown = 0.3f;
     private readonly Dictionary<Transform, float> m_ignoreUntil = new Dictionary<Transform, float>();
@@ -83,7 +84,7 @@ public class Teleporter : MonoBehaviour
         
         
         // Get destination room
-        GhostNode linkedNode = m_linkedPortal.m_ghostNode;
+        GhostNode linkedNode = m_linkedPortal.GhostNode;
         if (linkedNode == null)
         {
             Debug.LogWarning($"{m_linkedPortal.name} has no ghostnode attached");

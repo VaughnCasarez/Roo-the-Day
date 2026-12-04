@@ -3,13 +3,13 @@ using UnityEngine;
     /// <summary>
     /// Per ghost group (different accesses to nodes), shortest distance from each node to player via djikstra
     /// </summary>
-
+    
 public class DistanceField
 {
     public readonly int group;
     public readonly float[] dist;     // dist[node.index] = shortest path from node to player
     private readonly bool[] visited;
-    private readonly bool[] allowed;  // allowed[node.index] = node's group may use the portal
+    private readonly bool[] allowed;  // allowed[node.index] = field's group may use the portal
 
     public DistanceField(int group, bool[] allowed)
     {
@@ -97,7 +97,7 @@ public class DistanceField
                     continue;
 
                 // check for if allowed to use the portal node here
-                if (nn == bestNode.partner && !(allowed[bestInd] && allowed[nnInd])) 
+                if (nn == bestNode.Partner && !(allowed[bestInd] && allowed[nnInd])) 
                     continue;
 
                 float alt = dist[bestInd] + bestNode.edgeCosts[j];

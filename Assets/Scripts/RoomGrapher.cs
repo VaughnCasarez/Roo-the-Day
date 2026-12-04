@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.XR.CoreUtils;
 
 // two portals link together to make one door. one door has two-way to two rooms
@@ -13,7 +14,7 @@ using Unity.XR.CoreUtils;
 // update most efficient path when player is visible etc?
 
 
-// TODO
+// 
 // player room tracking
 // - track room passing, shows player in which roomID when player goes thru portal node. also for ghost
 // - ghost abandons graph node paths when can move straight to player at any point
@@ -31,28 +32,30 @@ public class RoomGrapher : MonoBehaviour
     public static RoomGrapher RoomGrapherInstance { get; private set; }
     public static GhostNode[][] RoomGraph = new GhostNode[0][];
     public static GhostNode[] AllNodes;
-    public static float PortalCost; // higher cost would make ghsots use longer paths and fewer portals depending on layou
+    [SerializeField] private float PortalCost; // higher cost would make ghsots use longer paths and fewer portals depending on layou
     
     [Header("Player")]
     [SerializeField] private XROrigin player;
-    Vector3 playerOffset = new Vector3(0f, 0.3f, 0f);
+    [SerializeField, Tooltip("subtracts from camera position")] Vector3 playerOffset = new Vector3(0f, 0.3f, 0f);
     public static int PlayerRoomID = -1; // set in start
 
     [SerializeField] private LayerMask wallMask;
-    private float ghostRadius = 0.3f; // TODO clean up hardcoded radius
+    [SerializeField] private float ghostRadius = 0.3f;
     [SerializeField] private float rebuildInterval = 0.5f;
     [SerializeField, Tooltip("which group to show node labels of")]
     private int groupToDebug;
     
     public static Vector3 PlayerTarget { get; private set; }  // offset target from player to cast to
-    public static readonly Dictionary<int, DistanceField> fields = new Dictionary<int, DistanceField>();
+    public static readonly Dictionary<int, DistanceField> DistFields = new Dictionary<int, DistanceField>();
 
     private int lastBuiltRoom = -1;
     private float nextRebuild;
-    
+
+    public void UpdatePlayerTarget() => PlayerTarget = player.Camera.transform.position - playerOffset;
 
     private void Awake()
     {
+        
         if (RoomGrapherInstance == null)
             RoomGrapherInstance = this;
         else
@@ -66,29 +69,69 @@ public class RoomGrapher : MonoBehaviour
 
     private void Start()
     {
-        // Find which room player is in based on which node is closest
+        UpdatePlayerTarget();
+
+        PlayerRoomID =  FindRoomOf(PlayerTarget);
+        RebuildFields();
+    }
+
+    private void Update()
+    {
+        UpdatePlayerTarget();
+        if (PlayerRoomID != lastBuiltRoom || Time.time > nextRebuild)
+            RebuildFields();
+    }
+    
+    public static DistanceField GetField(int group) => DistFields.TryGetValue(group,  out DistanceField field) ? field 
+        : DistFields.TryGetValue(0, out DistanceField field2) ? field2 : null;
+    
+    public static int DebugGroup => RoomGrapherInstance ? RoomGrapherInstance.groupToDebug : 0;
+
+    
+    //check player doesn't have wallmask assigned to itself
+    private void ValidatePlayer()
+    {
+        if (player == null)
+        {
+            Debug.LogError($"Player not specified for {this.name}");
+            return;
+        }
+        Collider[] cols = player.GetComponentsInChildren<Collider>(true);
+        foreach (Collider col in cols)
+        {
+            int layer = col.gameObject.layer;
+            if ((wallMask.value & (1 << layer)) != 0)
+            {
+                Debug.LogError($"Player collider {col.name} has wallmask layer assigned to it", col);
+            }
+        }
+    }
+
+    // Find which room point is in based on which node is closest and linecastable w/ no wall interefering
+    public int FindRoomOf(Vector3 pos)
+    {
         float shortestDistance = float.MaxValue;
-        GhostNode nearestNode = null;
-        Vector3 playerPos = player.Camera.transform.position;
+        int nearestNodeInd = -1;
 
         foreach (GhostNode node in AllNodes)
         {
-            float dist = Vector3.Distance(node.transform.position, playerPos); 
+            float dist = Vector3.Distance(node.transform.position, pos); 
             if (dist <= shortestDistance
-                && !Physics.Linecast(node.transform.position, playerPos, wallMask.value))
+                && !Physics.Linecast(node.transform.position, pos, wallMask.value, QueryTriggerInteraction.Ignore)) // ignore trigger
             {
                 shortestDistance = dist;
-                nearestNode = node;
+                nearestNodeInd = node.index;
             }           
         }
-       
-        if (nearestNode == null) 
-            Debug.LogWarning($"No nearest node found for {player.name}", nearestNode);
-        else
-            PlayerRoomID = nearestNode.roomID;
-        
-        PlayerTarget = player.Camera.transform.position - 
+
+        if (nearestNodeInd < 0)
+        {
+            Debug.LogWarning($"No nearest node found for position {pos}", this);
+            return -1; 
+        }
+        return AllNodes[nearestNodeInd].roomID;
     }
+    
 
     private void BuildRooms()
     {
@@ -96,7 +139,11 @@ public class RoomGrapher : MonoBehaviour
         
         // wipe roomIDs to not skip nodes with roomID
         GhostNode[] nodes = FindObjectsByType<GhostNode>(FindObjectsSortMode.None);
-        foreach (GhostNode node in nodes) node.roomID = -1;
+        foreach (GhostNode node in nodes)
+        {
+            node.roomID = -1;
+            node.Partner = node.FindPartner();
+        }
 
         foreach (GhostNode node in nodes)
         {
@@ -127,7 +174,7 @@ public class RoomGrapher : MonoBehaviour
                     continue; 
                 }
 
-                if (node.IsPortalNode && nn == node.partner)
+                if (nn == node.Partner)
                 {
                     node.edgeCosts[j] = PortalCost;
                     continue;
@@ -137,12 +184,64 @@ public class RoomGrapher : MonoBehaviour
                 node.edgeCosts[j] = distCost;
             }
         }
-
+        
+        BuildGroupFields();
     }
 
-    [ContextMenu("Build and Validate Rooms/Nodes")] // gives editor button
+    // Get whether node is visible to each group. i.e. separate them into groups
+    private void BuildGroupFields()
+    {
+        DistFields.Clear();
+        HashSet<int> allowanceGroups = new HashSet<int>();
+        allowanceGroups.Add(0); // to run the loop below at least once
+        
+        // get all the group numbers that exist
+        foreach (GhostNode node in AllNodes)
+        {
+            if (node.visibilityToGhosts == null) continue;
+            foreach (int i in node.visibilityToGhosts)
+                allowanceGroups.Add(i); 
+        }
+           
+
+        // For each group, visible nodes
+        foreach(int g in allowanceGroups)
+        {
+            bool[] allowanceForGroup = new bool[AllNodes.Length];
+            
+            for (int n = 0; n < AllNodes.Length; n++)
+            {
+                GhostNode node = AllNodes[n];
+                // Check if node is visible in that group
+                if (node.visibilityToGhosts == null
+                    || node.visibilityToGhosts.Length == 0
+                    || node.visibilityToGhosts.Contains(0)
+                    || node.visibilityToGhosts.Contains(g) )
+                    allowanceForGroup[n] = true;
+            }
+            
+            DistanceField newField = new DistanceField(g,  allowanceForGroup);
+            DistFields.Add(g, newField);
+        }
+    }
+
+    // rebuild the distance fields and time tracking when to rebuild
+    private void RebuildFields()
+    {
+        lastBuiltRoom = PlayerRoomID;
+        nextRebuild = Time.time + rebuildInterval;
+        if (PlayerRoomID < 0) 
+            return;
+        foreach (DistanceField field in DistFields.Values)
+        {
+            field.Build(PlayerTarget, PlayerRoomID, ghostRadius, wallMask);
+        }
+    }
+    
+    [ContextMenu("Build and Validate Rooms & Nodes")] // gives editor button
     private void ValidateRooms()
     {
+        ValidatePlayer();
         BuildRooms();
         
         ValidateLinks();
@@ -161,7 +260,7 @@ public class RoomGrapher : MonoBehaviour
         foreach (GhostNode node in FindObjectsByType<GhostNode>(FindObjectsSortMode.None))
         {
             if (!node.IsPortalNode) continue;
-            GhostNode partner = node.partner;
+            GhostNode partner = node.Partner;
 
             if (partner == null)
             {
@@ -177,7 +276,7 @@ public class RoomGrapher : MonoBehaviour
                 continue;
             }
 
-            if (partner.partner != node)
+            if (partner.Partner != node)
             {
                 Debug.LogWarning($"{partner.name} does not have partner {node.name} as partner", node);
                 numIssues++;
@@ -258,7 +357,7 @@ public class RoomGrapher : MonoBehaviour
         foreach (GhostNode neighbourNode in node.neighbourNodes)
         {
             if (neighbourNode == null || neighbourNode.roomID != -1) continue;
-            if (node.IsPortalNode && neighbourNode == node.partner) continue; // door edge
+            if (neighbourNode == node.Partner) continue; // door edge
             RecAddToRoom(neighbourNode, _roomID);
         }
     }
@@ -285,5 +384,18 @@ public class RoomGrapher : MonoBehaviour
         Array.Copy(room, newRoom, room.Length);
         newRoom[room.Length] = node;
         RoomGraph[roomID] = newRoom;
+    }
+    
+    // show player target, room
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying || player == null) return;
+
+        Gizmos.color = Color.magenta;
+        Gizmos.DrawWireSphere(PlayerTarget, ghostRadius);
+
+        #if UNITY_EDITOR
+                UnityEditor.Handles.Label(PlayerTarget + Vector3.up * (ghostRadius + 0.1f), $"room {PlayerRoomID}");
+        #endif
     }
 }
