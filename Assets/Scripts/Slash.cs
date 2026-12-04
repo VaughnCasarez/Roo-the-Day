@@ -32,11 +32,11 @@ public class SlashSpell : MonoBehaviour
             return;
         }
 
-        // Use the wand's position and orientation from the middle of the gesture,
-        // rather than its position when the trigger is released.
+        // Spawn from the middle of the gesture.
         Vector3 spawnPosition =
             movementRecognizer.GetGestureMidpoint();
 
+        // Use the wand's rotation from the middle of the gesture.
         Quaternion spawnRotation =
             movementRecognizer.GetGestureMidRotation();
 
