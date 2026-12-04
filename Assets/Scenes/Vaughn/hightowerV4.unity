@@ -3057,10 +3057,13 @@ PrefabInstance:
       value: Mushrooms
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: -2236740097773749308, guid: 8949fbef1d359854ea067b7f534a5cc0, type: 3}
+    - {fileID: -2045257923548263128, guid: 8949fbef1d359854ea067b7f534a5cc0, type: 3}
+    - {fileID: 7715626668051313982, guid: 8949fbef1d359854ea067b7f534a5cc0, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8949fbef1d359854ea067b7f534a5cc0, type: 3}
-      insertIndex: 2
+      insertIndex: 1
       addedObject: {fileID: 28046709}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8949fbef1d359854ea067b7f534a5cc0, type: 3}
       insertIndex: -1
@@ -13534,7 +13537,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: aade5b98115a815458290671b490ea6b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.818
+      value: -3.866
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: aade5b98115a815458290671b490ea6b, type: 3}
       propertyPath: m_LocalRotation.w
