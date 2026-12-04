@@ -9795,6 +9795,18 @@ MonoBehaviour:
   fingerCurlAngles: {x: 39, y: 93.5, z: 11.3}
   thumbCurlAngles: {x: 42.3, y: -1.6, z: 89.7}
   curlSpeed: 15
+  animateLegs: 1
+  stepDistance: 0.28
+  stepHeight: 0.08
+  stepDuration: 0.22
+  stepLeadTime: 0.2
+  maxStepReach: 0.45
+  followPosture: 1
+  postureDeadZone: 0.04
+  maxSquatFraction: 0.6
+  bendPitchStart: 20
+  bendPitchFull: 55
+  maxLeanAngle: 85
   hideHeadForLocalPlayer: 1
   matchPlayerHeight: 1
   modelYawOffset: 0
@@ -10660,7 +10672,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 75ce35f283acd9e4d864cc7980f44d5b, type: 2}
     - target: {fileID: 6822296082885508597, guid: d66234c2b7828044d947dec754266dd0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.95
+      value: -4.87
       objectReference: {fileID: 0}
     - target: {fileID: 6822296082885508597, guid: d66234c2b7828044d947dec754266dd0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -13170,7 +13182,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.19, y: 1.19, z: 1.19}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 52855335}
