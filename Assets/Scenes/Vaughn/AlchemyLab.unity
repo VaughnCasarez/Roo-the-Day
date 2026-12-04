@@ -11336,6 +11336,7 @@ MonoBehaviour:
   - {fileID: 708833813}
   portalCamera: {fileID: 1288484283}
   iterations: 1
+  textureResolutionScale: 0.75
 --- !u!1 &1412315813
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 /// <summary>
 /// Handles proper teleportation between set portals and rendering of the visuals from its side.
 /// </summary>
+[RequireComponent(typeof(BoxCollider))]
 public class Teleporter : MonoBehaviour
 {
     [SerializeField, Tooltip("Assign the portal that sends you back the the portal you came though (like your orange to your blue)")]
@@ -12,21 +13,60 @@ public class Teleporter : MonoBehaviour
 
     public bool IsPortalReady { get; set; }
 
-    private void OnTriggerEnter(Collider other)
+    private BoxCollider m_trigger;
+    private XROrigin m_player;
+    private float m_previousSide;
+    private bool m_hasPreviousSide;
+
+    private void Awake()
     {
-        if (!IsPortalReady)
+        m_trigger = GetComponent<BoxCollider>();
+        IsPortalReady = true;
+    }
+
+    // The rig's CharacterController stays at the origin and doesn't follow the headset, so the head (camera)
+    // crossing the portal plane is what triggers the teleport instead of a physics trigger.
+    private void Update()
+    {
+        if (m_trigger == null)
         {
             return;
         }
 
-        XROrigin player = other.GetComponentInParent<XROrigin>();
-
-        if (player == null)
+        if (m_player == null)
         {
+            m_player = FindFirstObjectByType<XROrigin>();
+        }
+
+        if (m_player == null || m_player.Camera == null)
+        {
+            m_hasPreviousSide = false;
             return;
         }
 
-        Teleport(player);
+        // The box is thin along local X, so X is the portal plane's normal.
+        Vector3 head = transform.InverseTransformPoint(m_player.Camera.transform.position);
+        Vector3 local = head - m_trigger.center;
+        float halfWidth = m_trigger.size.z * 0.5f;
+        float halfHeight = m_trigger.size.y * 0.5f;
+
+        bool withinOpening = Mathf.Abs(local.z) <= halfWidth && Mathf.Abs(local.y) <= halfHeight;
+        float side = local.x;
+
+        bool crossed = m_hasPreviousSide && IsPortalReady && withinOpening && Mathf.Sign(side) != Mathf.Sign(m_previousSide);
+
+        m_previousSide = side;
+        m_hasPreviousSide = withinOpening;
+
+        if (crossed)
+        {
+            m_hasPreviousSide = false;
+            if (m_linkedPortal != null)
+            {
+                m_linkedPortal.m_hasPreviousSide = false;
+            }
+            Teleport(m_player);
+        }
     }
 
     void Teleport(XROrigin player)

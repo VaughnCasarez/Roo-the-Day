@@ -5,12 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Vaughn/hightowerV2.unity
     guid: 8db97b5927fc7524c9778ffecc4edc0e
   - enabled: 0
     path: Assets/Scenes/Sandbox.unity
     guid: 54465c68e770fbf4896a2bd424a38579
+  - enabled: 1
+    path: Assets/Scenes/Vaughn/hightowerV4.unity
+    guid: 71f7f1e64ed87a545991ded69dd410b1
   - enabled: 1
     path: Assets/Scenes/Vaughn/AlchemyLab.unity
     guid: b00ea96c84d21ec48bb9eef3f6bc0d12
