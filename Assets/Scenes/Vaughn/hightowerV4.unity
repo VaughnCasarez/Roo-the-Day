@@ -615,6 +615,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 92776448}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &99494589 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3925810322866510123, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+  m_PrefabInstance: {fileID: 1552994100}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &173955538
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10654,8 +10659,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   objects:
-  - {fileID: 8664678931090057744}
-  - {fileID: 6191259380958118451}
+  - {fileID: 2108990623}
+  - {fileID: 99494589}
   - {fileID: 1604510013}
 --- !u!4 &844521720
 Transform:
@@ -14399,6 +14404,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 304605242771017316, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: movementRecognizer
+      value: 
+      objectReference: {fileID: 1584823477}
     - target: {fileID: 5489092985987777919, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
       propertyPath: m_Name
       value: Player (Roo)
@@ -14528,7 +14537,7 @@ MonoBehaviour:
   inputThreshold: 0.1
   movementSource: {fileID: 1552994101}
   newPositionThresholdDistance: 0.05
-  debugCubePrefab: {fileID: 1854197611900650408, guid: c444e737a4fcdbe4eaac44bd297f8634, type: 3}
+  debugCubePrefab: {fileID: 8044149610618389786, guid: 4d324db1ebc52ad46a5ca55a6163bebb, type: 3}
   creationMode: 0
   newGestureName: ManipulateSpellManager
   recognitionThreshold: 0.9
@@ -17424,6 +17433,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4076425774170364679, guid: b61666010562aa34eb7b9588ab5ad8da, type: 3}
   m_PrefabInstance: {fileID: 2093498190}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2108990623 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4158342408932969999, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+  m_PrefabInstance: {fileID: 1552994100}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2113229283
 GameObject:
   m_ObjectHideFlags: 0
@@ -18431,17 +18445,12 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3818377317982232308, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
   m_PrefabInstance: {fileID: 1515471040192058400}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &6191259380958118451 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3925810322866510123, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
-  m_PrefabInstance: {fileID: 1515471040192058400}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &6727497115047775977 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9155171355647268504, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
   m_PrefabInstance: {fileID: 1515471040192058400}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6191259380958118451}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5c373b91ce8455846ad710fe62e8314e, type: 3}
@@ -18655,11 +18664,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4aaa90aac7916b94e878ecad85602dad, type: 3}
---- !u!1 &8664678931090057744 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4158342408932969999, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
-  m_PrefabInstance: {fileID: 1515471040192058400}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9030072169891493440
 PrefabInstance:
   m_ObjectHideFlags: 0

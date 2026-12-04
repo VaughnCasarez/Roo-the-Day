@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <Gesture Name = "ManipulateSpellManager">
 	<Stroke>
-		<Point X = "1134.296" Y = "406.9999" T = "0" Pressure = "0" />
-		<Point X = "1172.753" Y = "416.7664" T = "0" Pressure = "0" />
-		<Point X = "1225.626" Y = "411.9985" T = "0" Pressure = "0" />
-		<Point X = "1291.02" Y = "387.7261" T = "0" Pressure = "0" />
-		<Point X = "1341.791" Y = "355.7177" T = "0" Pressure = "0" />
-		<Point X = "1374.041" Y = "310.2521" T = "0" Pressure = "0" />
-		<Point X = "1397.952" Y = "245.766" T = "0" Pressure = "0" />
-		<Point X = "1375.326" Y = "189.7603" T = "0" Pressure = "0" />
-		<Point X = "1316.786" Y = "168.9149" T = "0" Pressure = "0" />
-		<Point X = "1265.438" Y = "154.1914" T = "0" Pressure = "0" />
-		<Point X = "1206.603" Y = "148.5039" T = "0" Pressure = "0" />
-		<Point X = "1138.825" Y = "182.3773" T = "0" Pressure = "0" />
-		<Point X = "1105.182" Y = "242.3526" T = "0" Pressure = "0" />
-		<Point X = "1093.733" Y = "289.8802" T = "0" Pressure = "0" />
-		<Point X = "1096.074" Y = "336.3116" T = "0" Pressure = "0" />
-		<Point X = "1115.151" Y = "373.7858" T = "0" Pressure = "0" />
-		<Point X = "1145.833" Y = "408.1551" T = "0" Pressure = "0" />
+		<Point X = "390.6836" Y = "246.9691" T = "0" Pressure = "0" />
+		<Point X = "379.0818" Y = "254.1965" T = "0" Pressure = "0" />
+		<Point X = "365.6434" Y = "260.2954" T = "0" Pressure = "0" />
+		<Point X = "352.3444" Y = "258.2329" T = "0" Pressure = "0" />
+		<Point X = "338.889" Y = "249.3798" T = "0" Pressure = "0" />
+		<Point X = "328.2127" Y = "236.339" T = "0" Pressure = "0" />
+		<Point X = "325.7155" Y = "222.8285" T = "0" Pressure = "0" />
+		<Point X = "330.2743" Y = "206.3199" T = "0" Pressure = "0" />
+		<Point X = "340.7066" Y = "199.0714" T = "0" Pressure = "0" />
+		<Point X = "355.4648" Y = "194.6676" T = "0" Pressure = "0" />
+		<Point X = "370.0732" Y = "194.6387" T = "0" Pressure = "0" />
+		<Point X = "386.7896" Y = "198.7101" T = "0" Pressure = "0" />
+		<Point X = "397.2244" Y = "206.7375" T = "0" Pressure = "0" />
+		<Point X = "405.3485" Y = "220.4827" T = "0" Pressure = "0" />
+		<Point X = "404.2183" Y = "233.0592" T = "0" Pressure = "0" />
+		<Point X = "397.3606" Y = "250.5788" T = "0" Pressure = "0" />
 	</Stroke>
 </Gesture>
