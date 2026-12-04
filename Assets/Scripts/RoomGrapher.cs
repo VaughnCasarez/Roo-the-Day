@@ -32,7 +32,8 @@ public class RoomGrapher : MonoBehaviour
     public static RoomGrapher RoomGrapherInstance { get; private set; }
     public static GhostNode[][] RoomGraph = new GhostNode[0][];
     public static GhostNode[] AllNodes;
-    [SerializeField] private float PortalCost; // higher cost would make ghsots use longer paths and fewer portals depending on layou
+    [SerializeField] private float PortalCost = 0.5f; // higher cost would make ghsots use longer paths and fewer portals depending on layou
+    //must be positive, otherwise considers going back thru portal
     
     [Header("Player")]
     [SerializeField] private XROrigin player;
