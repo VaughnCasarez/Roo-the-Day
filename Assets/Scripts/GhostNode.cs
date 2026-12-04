@@ -5,6 +5,11 @@ using System;
 /// Node for ghost to navigate through room via
 /// 
 /// Add slight random offset for variance?
+///
+/// TODO
+/// leave graph, rejoin graph to chase player
+/// affect player
+/// ghost spawner
 /// </summary>
 
 

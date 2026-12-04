@@ -28,22 +28,16 @@ public class Teleporter : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        Debug.Log($"{name} trigger entered by {other.name} (layer {LayerMask.LayerToName(other.gameObject.layer)})", this);
         Transform traveller;
         bool isGhost;
 
-        if (other.CompareTag("Ghost"))
-        {
-            // Make sure to ref the rigidbody
-            traveller = other.attachedRigidbody ? other.attachedRigidbody.transform : other.transform;
-            isGhost = true;
-        }
-        else
-        {
-            XROrigin player = other.GetComponentInParent<XROrigin>();
-            if (player == null) return; // not player or ghost
-            traveller = player.transform;
-            isGhost = false;
-        }
+        // ghost is handled in ghost.cs
+        
+        XROrigin player = other.GetComponentInParent<XROrigin>();
+        if (player == null) return; // not player or ghost
+        traveller = player.transform;
+        isGhost = false;
 
         // just exited the portal, ignore until enough time passes
         if (m_ignoreUntil.TryGetValue(traveller, out float until))
@@ -58,7 +52,7 @@ public class Teleporter : MonoBehaviour
     
     
 
-    void Teleport(Transform tf, bool isGhost)
+    public void Teleport(Transform tf, bool isGhost)
     {
         // mentions of player also include potential ghost entity. ghost entity doesn't use character controller
         

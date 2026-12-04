@@ -41,6 +41,8 @@ public class RoomGrapher : MonoBehaviour
 
     [SerializeField] private LayerMask wallMask;
     [SerializeField] private float ghostRadius = 0.3f;
+    public static LayerMask WallMask => RoomGrapherInstance ? RoomGrapherInstance.wallMask : default;
+    public static float GhostRadius => RoomGrapherInstance ? RoomGrapherInstance.ghostRadius : 0.3f;
     [SerializeField] private float rebuildInterval = 0.5f;
     [SerializeField, Tooltip("which group to show node labels of")]
     private int groupToDebug;
