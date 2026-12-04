@@ -4346,7 +4346,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6195135056591732489, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0000013084045
+      value: 0.12
       objectReference: {fileID: 0}
     - target: {fileID: 6195135056591732489, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
       propertyPath: m_LocalPosition.z
@@ -6068,7 +6068,7 @@ MonoBehaviour:
   inputThreshold: 0.1
   movementSource: {fileID: 599849940}
   newPositionThresholdDistance: 0.05
-  debugCubePrefab: {fileID: 1854197611900650408, guid: c444e737a4fcdbe4eaac44bd297f8634, type: 3}
+  debugCubePrefab: {fileID: 8044149610618389786, guid: 4d324db1ebc52ad46a5ca55a6163bebb, type: 3}
   creationMode: 0
   newGestureName: ManipulateSpellManager
   recognitionThreshold: 0.9
@@ -14383,7 +14383,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
