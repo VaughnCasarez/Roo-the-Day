@@ -13,6 +13,16 @@ public class Ghost : MonoBehaviour
     [SerializeField] private float maxSpeed = 2f;
     [SerializeField] private float maxAccel = 4f;
     [SerializeField] private float arriveRadius = 0.3f;
+    
+    [Header("Chase stuff")]
+    [SerializeField, Tooltip("How often to check for clear line to player")]
+    private float sightCheckInterval = 0.1f;
+    [SerializeField, Tooltip("how long to wait before going bakc to graph if can't see player")]
+    private float loseSightDelay = 0.25f;
+
+    private bool chasing;
+    private float nextSightCheck;
+    private float lastSeen;
 
     [SerializeField, Tooltip("How often to retry when stopped")]
     private float retryInterval = 0.25f;
@@ -30,45 +40,92 @@ public class Ghost : MonoBehaviour
         room = RoomGrapher.RoomGrapherInstance.FindRoomOf(transform.position);
         target = JoinGraph();
     }
-    
+   
     private void Update()
     {
         float dt = Time.deltaTime;
+        UpdateChaseState();
 
-        // is stopped. retry after time incase player moved
-        if (target == null)
-        {
-            if (Time.time >= nextRetry)
-            {
-                nextRetry = Time.time + retryInterval;
-                target = current != null ? NextFrom(current) : JoinGraph();
-            }
-        }
-
-        // go to target or slow
-        Vector3 desired = Vector3.zero;
-        if (target != null)
-        {
-            Vector3 to = target.transform.position - transform.position;
-            if (to.sqrMagnitude < arriveRadius * arriveRadius) // get abs
-            {
-                current = target;
-                target = NextFrom(current);
-            }
-            else
-            {
-                desired = to.normalized * maxSpeed;
-            }
-        }
+        Vector3 desired = chasing ? ChaseDesired() : GraphDesired();
 
         velocity = Vector3.MoveTowards(velocity, desired, maxAccel * dt);
         transform.position += velocity * dt;
-        
+
         // turn ghost
         if (velocity.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.Slerp(transform.rotation,
                 Quaternion.LookRotation(velocity), 1f - Mathf.Exp(-6f * dt));
     }
+    
+    
+    // switches fromto chasing off graph and following graph.
+    private void UpdateChaseState()
+    {
+        // if not in player room, stop chasing off graph
+        if (room < 0 || room != RoomGrapher.PlayerRoomID)
+        {
+            if (chasing) StopChasing();
+            return;
+        }
+
+        if (Time.time < nextSightCheck) 
+            return;
+        nextSightCheck = Time.time + sightCheckInterval;
+
+        if (CanReach(RoomGrapher.PlayerTarget))
+        {
+            chasing = true;
+            lastSeen = Time.time;
+        }
+        else if (chasing && Time.time - lastSeen > loseSightDelay)
+        {
+            StopChasing();
+        }
+    }
+
+    private void StopChasing()
+    {
+        chasing = false;
+        current = null; // better than last node
+        target = JoinGraph();
+    }
+
+    // chase to player, off of graph
+    private Vector3 ChaseDesired()
+    {
+        Vector3 to = RoomGrapher.PlayerTarget - transform.position;
+        float dist = to.magnitude;
+        if (dist < 0.001f) 
+            return Vector3.zero; // stops
+        return (to / dist * Mathf.Min(maxSpeed, dist * 2f)); // slows down closer
+    }
+
+    // move thru on graph. returns movement to do and updates vars
+    private Vector3 GraphDesired()
+    {
+        // retry for target if stopped
+        if (target == null && Time.time >= nextRetry)
+        {
+            nextRetry = Time.time + retryInterval;
+            target = current != null ? NextFrom(current) : JoinGraph(); // rejoins graph if off graph
+        }
+        if (target == null) 
+            return Vector3.zero; // no target
+
+        
+        Vector3 to = target.transform.position - transform.position;
+        if (to.sqrMagnitude < arriveRadius * arriveRadius)
+        {
+            // arrived at node
+            current = target;
+            target = NextFrom(current);
+            return Vector3.zero;
+        }
+        // movement
+        return to.normalized * maxSpeed;
+    }
+    
+    
     
     // checks if ghost can go straight to a point
     private bool CanReach(Vector3 to)
@@ -166,7 +223,7 @@ public class Ghost : MonoBehaviour
     }
     
     
-    // debug visuals
+    // debug visuals TODO fix when chasing or doesn't matter 
     private void OnDrawGizmos()
     {
         if (!Application.isPlaying) 
