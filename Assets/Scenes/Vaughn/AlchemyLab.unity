@@ -18987,11 +18987,20 @@ PrefabInstance:
       propertyPath: 'portals.Array.data[37]'
       value: 
       objectReference: {fileID: 708833813}
+    - target: {fileID: 8326842948667171037, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_Name
+      value: SpawnBoxRoo
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+--- !u!4 &1171550147 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+  m_PrefabInstance: {fileID: 1171550146}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1172369252
 GameObject:
   m_ObjectHideFlags: 0
@@ -23959,7 +23968,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   inputSource: 5
   inputThreshold: 0.1
-  movementSource: {fileID: 604138889}
+  movementSource: {fileID: 1171550147}
   newPositionThresholdDistance: 0.05
   debugCubePrefab: {fileID: 1854197611900650408, guid: c444e737a4fcdbe4eaac44bd297f8634, type: 3}
   creationMode: 0
