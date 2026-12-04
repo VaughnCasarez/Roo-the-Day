@@ -11,11 +11,25 @@ using UnityEngine;
 // update most efficient path when player is visible etc?
 
 
+// TODO
+// player room tracking
+// - track room passing, shows player in which roomID when player goes thru portal node. also for ghost
+// - ghost abandons graph node paths when can move straight to player at any point
+//      - must be in same room
+//      - spherecast to project ghost thru path
+//      - to rejoin graph: 
+//          - when ghost cant see player
+//          - ie goes back to normal movement rather than 
+//  - if no node can see player just use regular distance? should avoid node placement that causes this
+
+
 public class RoomGrapher : MonoBehaviour
 {
     public static RoomGrapher RoomGrapherInstance { get; private set; }
     public static GhostNode[][] roomGraph = new GhostNode[0][];
     public static GhostNode[] allNodes;
+    public static float PortalCost; // higher cost would make ghsots use longer paths and fewer portals depending on layou
+    public static int PlayerRoomID = -1; // set by player scripts, when entering portal nodes
 
     private void Awake()
     {
@@ -71,9 +85,15 @@ public class RoomGrapher : MonoBehaviour
                     node.edgeCosts[j] = Mathf.Infinity; 
                     continue; 
                 }
+
+                if (node.IsPortalNode && nn == node.partner)
+                {
+                    node.edgeCosts[j] = PortalCost;
+                    continue;
+                }
                 // must perform twice in total, because don't know node's index in nn.edgecosts
-                float cost = Vector3.Distance(nn.transform.position, node.transform.position);
-                node.edgeCosts[j] = cost;
+                float distCost = Vector3.Distance(nn.transform.position, node.transform.position);
+                node.edgeCosts[j] = distCost;
             }
         }
 
@@ -99,7 +119,7 @@ public class RoomGrapher : MonoBehaviour
 
         foreach (GhostNode node in FindObjectsByType<GhostNode>(FindObjectsSortMode.None))
         {
-            if (!node.isPortalNode) continue;
+            if (!node.IsPortalNode) continue;
             GhostNode partner = node.partner;
 
             if (partner == null)
@@ -122,7 +142,7 @@ public class RoomGrapher : MonoBehaviour
                 numIssues++;
             }
 
-            if (!partner.isPortalNode)
+            if (!partner.IsPortalNode)
             {
                 Debug.LogWarning($"partner {partner.name} is not a portal node", node);
                 numIssues++;
@@ -171,7 +191,8 @@ public class RoomGrapher : MonoBehaviour
 
                 if (nn.index < 0 || nn.index >= allNodes.Length || allNodes[nn.index] != nn)
                 {
-                    Debug.LogWarning($"{node.name} neighbhours {nn.name}, which isn't in the graph, maybe inactive node?", node);
+                    Debug.LogWarning($"{node.name} neighbhors {nn.name}, which isn't in the graph, maybe inactive node?", node);
+                    numIssues++;
                 }
             }
         }
@@ -196,7 +217,7 @@ public class RoomGrapher : MonoBehaviour
         foreach (GhostNode neighbourNode in node.neighbourNodes)
         {
             if (neighbourNode == null || neighbourNode.roomID != -1) continue;
-            if (node.isPortalNode && neighbourNode == node.partner) continue; // door edge
+            if (node.IsPortalNode && neighbourNode == node.partner) continue; // door edge
             RecAddToRoom(neighbourNode, _roomID);
         }
     }
