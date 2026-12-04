@@ -153,6 +153,20 @@ public class ManipulateSpell : MonoBehaviour
         if (body.transform.IsChildOf(wandTip.root))
             return false;
 
+        // Planets already attached to an orbit are locked.
+        PlanetSlot attachedSlot = body.GetComponentInParent<PlanetSlot>();
+
+        if (attachedSlot != null)
+        {
+            // Correctly placed planets cannot be removed.
+            if (attachedSlot.IsFilled)
+                return false;
+
+            // Wrongly placed planets detach and can be moved.
+            attachedSlot.DetachWrongPlanet(body);
+        }
+
+
         targetBody = body;
 
         originalIsKinematic = body.isKinematic;

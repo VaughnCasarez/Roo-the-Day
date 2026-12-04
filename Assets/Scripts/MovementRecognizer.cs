@@ -312,13 +312,46 @@ public class MovementRecognizer : MonoBehaviour
     public Vector3 GetGestureMidpoint()
     {
         if (positionsList.Count == 0)
-        {
             return movementSource.position;
+
+        if (positionsList.Count == 1)
+            return positionsList[0];
+
+        // Calculate the full length of the drawn gesture.
+        float totalLength = 0f;
+
+        for (int i = 1; i < positionsList.Count; i++)
+        {
+            totalLength += Vector3.Distance(
+                positionsList[i - 1],
+                positionsList[i]
+            );
         }
 
-        return positionsList[
-            positionsList.Count / 2
-        ];
+        // Find the position halfway along the gesture.
+        float halfway = totalLength / 2f;
+        float traveled = 0f;
+
+        for (int i = 1; i < positionsList.Count; i++)
+        {
+            Vector3 start = positionsList[i - 1];
+            Vector3 end = positionsList[i];
+
+            float segmentLength = Vector3.Distance(start, end);
+
+            if (traveled + segmentLength >= halfway)
+            {
+                float t = segmentLength > 0f
+                    ? (halfway - traveled) / segmentLength
+                    : 0f;
+
+                return Vector3.Lerp(start, end, t);
+            }
+
+            traveled += segmentLength;
+        }
+
+        return positionsList[positionsList.Count - 1];
     }
 
 
