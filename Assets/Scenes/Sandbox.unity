@@ -1152,7 +1152,7 @@ MonoBehaviour:
   inputThreshold: 0.1
   movementSource: {fileID: 557509300}
   newPositionThresholdDistance: 0.05
-  debugCubePrefab: {fileID: 1854197611900650408, guid: c444e737a4fcdbe4eaac44bd297f8634, type: 3}
+  debugCubePrefab: {fileID: 8044149610618389786, guid: 4d324db1ebc52ad46a5ca55a6163bebb, type: 3}
   creationMode: 0
   newGestureName: ManipulateSpellManager
   recognitionThreshold: 0.9
@@ -3348,6 +3348,30 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -132.245
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_DirtyAABB
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_AABB.m_Center.y
+      value: 0.000000003259629
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_AABB.m_Center.z
+      value: 0.0011744993
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 0.00999999
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_AABB.m_Extent.y
+      value: 0.009999996
+      objectReference: {fileID: 0}
+    - target: {fileID: -1206874426333947015, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
+      propertyPath: m_AABB.m_Extent.z
+      value: 0.011174499
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b898fa997ebab5247a6ba75f3dd1750c, type: 3}
       propertyPath: m_Name
