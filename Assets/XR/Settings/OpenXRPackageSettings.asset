@@ -848,7 +848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f647cc0545697264a9878224faada6d5, type: 3}
   m_Name: MetaQuestFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Meta Quest Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.metaquest
@@ -1673,8 +1673,18 @@ MonoBehaviour:
   features:
   - {fileID: 3598254934845347770}
   - {fileID: 2134107132180825668}
+  - {fileID: -6895173539145054999}
+  - {fileID: -8712208722408798897}
   - {fileID: 1170704673688743257}
+  - {fileID: -3247828913738209442}
+  - {fileID: 3541173737507125591}
+  - {fileID: 7191615065801054267}
   - {fileID: 5153017048313567732}
+  - {fileID: 2056029363940027578}
+  - {fileID: -3285161241426840309}
+  - {fileID: -5323433660779492628}
+  - {fileID: 5393447780569311174}
+  - {fileID: 4568053020907670083}
   - {fileID: -8705318006256794946}
   - {fileID: 6481653220666705815}
   - {fileID: 7393116930172532905}
@@ -1711,16 +1721,6 @@ MonoBehaviour:
   - {fileID: 6854443372140345734}
   - {fileID: 8347051584439025853}
   - {fileID: 2684350569200705238}
-  - {fileID: -3247828913738209442}
-  - {fileID: 4568053020907670083}
-  - {fileID: 7191615065801054267}
-  - {fileID: -8712208722408798897}
-  - {fileID: 5393447780569311174}
-  - {fileID: 3541173737507125591}
-  - {fileID: -3285161241426840309}
-  - {fileID: 2056029363940027578}
-  - {fileID: -6895173539145054999}
-  - {fileID: -5323433660779492628}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
