@@ -2,6 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Ghost's script
+/// either follows nodes, chases, or doesn't move
+/// udpates target constantly
 /// </summary>
 
 public class Ghost : MonoBehaviour
