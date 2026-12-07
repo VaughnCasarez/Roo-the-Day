@@ -1,4 +1,4 @@
-
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -14,9 +14,24 @@ public class PlanetSlot : MonoBehaviour
     private Rigidbody attachedPlanet;
     private Transform originalParent;
 
+    // Only planets released by Manipulate Spell
+    // can be accepted into a slot.
+    private static readonly HashSet<Rigidbody> releasedPlanets = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetReleasedPlanets()
+    {
+        releasedPlanets.Clear();
+    }
+
+    public static void MarkReleased(Rigidbody planet)
+    {
+        if (planet != null)
+            releasedPlanets.Add(planet);
+    }
+
     private void OnTriggerStay(Collider other)
     {
-        // An occupied slot cannot accept another planet.
         if (attachedPlanet != null || puzzle == null)
             return;
 
@@ -25,12 +40,14 @@ public class PlanetSlot : MonoBehaviour
         if (planet == null || !puzzle.IsPuzzlePlanet(planet))
             return;
 
-        // Ignore planets already attached elsewhere.
         if (planet.GetComponentInParent<PlanetSlot>() != null)
             return;
 
-        // Wait for the Manipulate Spell to release it.
         if (planet.isKinematic)
+            return;
+
+        // NEW: Ignore planets that haven't been released.
+        if (!releasedPlanets.Contains(planet))
             return;
 
         AttachPlanet(planet);
@@ -38,6 +55,9 @@ public class PlanetSlot : MonoBehaviour
 
     private void AttachPlanet(Rigidbody planet)
     {
+        // Require another release before another placement.
+        releasedPlanets.Remove(planet);
+
         attachedPlanet = planet;
         originalParent = planet.transform.parent;
 
@@ -54,7 +74,6 @@ public class PlanetSlot : MonoBehaviour
 
         if (IsFilled)
         {
-            // Correct: Permanently lock this planet.
             foreach (XRGrabInteractable grab in
                 planet.GetComponentsInChildren<XRGrabInteractable>())
             {
@@ -66,14 +85,11 @@ public class PlanetSlot : MonoBehaviour
         }
         else
         {
-            // Wrong: Attach, but allow removal later.
             Debug.Log(planet.name + " attached to wrong orbit!");
             puzzle.PlayWrongSound();
         }
     }
 
-    // Called by Manipulate Spell when selecting
-    // a planet attached to the wrong orbit.
     public bool DetachWrongPlanet(Rigidbody planet)
     {
         if (planet == null || attachedPlanet != planet || IsFilled)
@@ -84,7 +100,6 @@ public class PlanetSlot : MonoBehaviour
         planet.transform.SetParent(originalParent, true);
         originalParent = null;
 
-        // Restore normal physics before manipulation.
         planet.isKinematic = false;
         planet.useGravity = true;
         planet.linearVelocity = Vector3.zero;
