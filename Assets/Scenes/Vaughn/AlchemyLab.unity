@@ -10053,7 +10053,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   objects:
   - {fileID: 1171550149}
-  - {fileID: 1171550148}
   - {fileID: 1604510013}
 --- !u!4 &844521720
 Transform:
@@ -18783,6 +18782,50 @@ PrefabInstance:
       propertyPath: movementRecognizer
       value: 
       objectReference: {fileID: 1584823477}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0488
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1686
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.2285
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818377317982232308, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.013
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818377317982232308, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.136
+      objectReference: {fileID: 0}
+    - target: {fileID: 3818377317982232308, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 10.717
+      objectReference: {fileID: 0}
     - target: {fileID: 5489092985987777919, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
       propertyPath: m_Name
       value: Player (Roo)
@@ -19003,11 +19046,6 @@ PrefabInstance:
 --- !u!4 &1171550147 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1094306319833719843, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
-  m_PrefabInstance: {fileID: 1171550146}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1171550148 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3925810322866510123, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
   m_PrefabInstance: {fileID: 1171550146}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1171550149 stripped
@@ -24001,18 +24039,6 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: SpellSpawner, Assembly-CSharp
         m_MethodName: Spawn
         m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 2119528047}
-        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: SkipSong
-        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

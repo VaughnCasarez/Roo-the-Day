@@ -615,11 +615,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 92776448}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &99494589 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3925810322866510123, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
-  m_PrefabInstance: {fileID: 1552994100}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &173955538
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10660,7 +10655,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   objects:
   - {fileID: 2108990623}
-  - {fileID: 99494589}
   - {fileID: 1604510013}
 --- !u!4 &844521720
 Transform:
@@ -14562,18 +14556,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 6727497115047775977}
-        m_TargetAssemblyTypeName: MusicManager, Assembly-CSharp
-        m_MethodName: SkipSong
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
 --- !u!4 &1584823478
 Transform:
   m_ObjectHideFlags: 0
@@ -18445,17 +18427,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3818377317982232308, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
   m_PrefabInstance: {fileID: 1515471040192058400}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6727497115047775977 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9155171355647268504, guid: 850c9493cf719b547b1c7d62f66aa798, type: 3}
-  m_PrefabInstance: {fileID: 1515471040192058400}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c373b91ce8455846ad710fe62e8314e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MusicManager
 --- !u!1001 &6759938277963633203
 PrefabInstance:
   m_ObjectHideFlags: 0

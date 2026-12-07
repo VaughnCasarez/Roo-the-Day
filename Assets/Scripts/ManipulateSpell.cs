@@ -55,6 +55,7 @@ public class ManipulateSpell : MonoBehaviour
 
     private void OnEnable()
     {
+        Debug.Log("MANIPULATE SPELL ACTIVATED");
         if (wandGripAction != null)
             wandGripAction.action.Enable();
 
@@ -336,6 +337,12 @@ public class ManipulateSpell : MonoBehaviour
 
         targetBody.useGravity =
             originalUseGravity;
+
+        // Allow this planet to enter a slot after release.
+        if (!targetBody.isKinematic)
+        {
+            PlanetSlot.MarkReleased(targetBody);
+        }
 
         targetBody = null;
         isRotating = false;
